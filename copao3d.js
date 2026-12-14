@@ -268,11 +268,26 @@ function pecasDeReserva() {
   return { copo, whiskies, energeticos, gelo };
 }
 
+// um decodificador Draco só para o site todo, com 1 processo auxiliar (cada um carrega o
+// decodificador inteiro na memória; antes eram 3 decodificadores com até 4 processos cada)
+let dracoUnico = null;
+export function draco() {
+  if (!dracoUnico) dracoUnico = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/').setWorkerLimit(1);
+  return dracoUnico;
+}
+// o GLB do copão é baixado e decodificado UMA vez (texturas e malhas na memória uma vez só);
+// o topo e a geladeira recebem cada um uma cópia com materiais próprios (as texturas são compartilhadas)
+let glbCopao = null;
+function clonarComMateriais(cena) {
+  const c = cena.clone(true);
+  c.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone(); });
+  return c;
+}
 async function carregarPecas() {
   try {
     // a geometria vem comprimida (Draco): o decodificador é baixado do CDN do Google
-    const draco = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
-    const gltf = await new GLTFLoader().setDRACOLoader(draco).loadAsync('./assets/no-grau-cena.glb');
+    glbCopao ??= new GLTFLoader().setDRACOLoader(draco()).loadAsync('./assets/no-grau-cena.glb');
+    const gltf = { scene: clonarComMateriais((await glbCopao).scene) };
     const m = materiais();
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
@@ -321,6 +336,34 @@ async function carregarPecas() {
     console.warn('GLB não carregou, usando peças simples:', erro);
     return pecasDeReserva();
   }
+}
+
+// no celular: vidro e líquido sem "transmissão" (o efeito de refração custa uma passada extra
+// de desenho por produto). Vira transparente simples, quase igual nesse tamanho, e bem mais leve.
+// Muda o material no lugar (o copão continua mudando a cor dele) e guarda os líquidos para recolorir.
+const liquidosLeves = [];
+export function materialLeve(m) {
+  if (!m.transmission || m.userData.leve) return;
+  m.userData.leve = true;
+  const tingido = m.attenuationColor && Number.isFinite(m.attenuationDistance);
+  const dist = m.attenuationDistance, t0 = m.transmission;
+  m.transmission = 0; m.transparent = true; m.depthWrite = false;
+  if (tingido) {
+    // líquido: a cor vinha da "atenuação" (luz atravessando); agora vem direto da cor do material
+    const c = m.attenuationColor;
+    // água e vodka: cor quase branca e sem saturação (energético amarelo-claro NÃO entra aqui)
+    const claro = c.r * .3 + c.g * .59 + c.b * .11 > .7 && Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) < .2;
+    m.userData.tinta = claro ? .35 : 1;
+    m.opacity = claro ? .5 : dist > 1 ? .72 : .88;
+    // água e vodka: um brilho azul-gelo próprio, senão no fundo escuro da geladeira viram cinza
+    if (claro) { m.emissive.set('#3d6f99'); m.emissiveIntensity = .55; }
+    liquidosLeves.push(m);
+  } else m.opacity = Math.min(m.opacity ?? 1, .3 + (1 - t0) * .7); // vidro colorido (âmbar, verde)
+  m.needsUpdate = true;
+}
+const branco = new THREE.Color('#ffffff');
+export function recolorirLiquidos() {
+  for (const m of liquidosLeves) m.color.copy(branco).lerp(m.attenuationColor, m.userData.tinta);
 }
 
 /* =========================================================
@@ -461,7 +504,7 @@ export async function criarCena(canvas, { reduzido = false, mobile = false } = {
     const pts = [new THREE.Vector2(0, FUNDO), new THREE.Vector2(raioInterno(FUNDO), FUNDO), new THREE.Vector2(R, h)];
     for (let k = 1; k <= ANEIS; k++) pts.push(new THREE.Vector2(R * (1 - k / ANEIS) + (k === ANEIS ? 0 : 0), h));
     liquido.geometry.dispose();
-    liquido.geometry = new THREE.LatheGeometry(pts, 64);
+    liquido.geometry = new THREE.LatheGeometry(pts, mobile ? 40 : 64);
     supBase = h; supRaio = R;
     const parede = [new THREE.Vector2(raioInterno(FUNDO) - .004, FUNDO + .01), new THREE.Vector2(raioInterno(h) - .004, h - .01)];
     paredeBolhas.geometry.dispose();
@@ -615,7 +658,7 @@ export async function criarCena(canvas, { reduzido = false, mobile = false } = {
     { cor: COR.jatoWhisky, R: .8, y: 1.0, vel: .85, fase: 0, arco: 3.2, grossura: .065, ondaY: .22 },
     { cor: new THREE.Color('#D9B23A'), R: .95, y: .55, vel: .7, fase: Math.PI, arco: 2.6, grossura: .05, ondaY: .18 },
   ].map(f => {
-    f.tubo = criarTubo(materialLiquido(f.cor, .22, { thickness: .12 }), 72, 12);
+    f.tubo = criarTubo(materialLiquido(f.cor, .22, { thickness: .12 }), mobile ? 40 : 72, mobile ? 8 : 12);
     grupoRedemoinho.add(f.tubo);
     return f;
   });
@@ -692,7 +735,7 @@ export async function criarCena(canvas, { reduzido = false, mobile = false } = {
   cena.add(garrafa, lata);
 
   // jatos de líquido: caem em parábola (gravidade) e afinam conforme aceleram
-  const SEG_J = 30, LADOS_J = 10;
+  const SEG_J = mobile ? 20 : 30, LADOS_J = mobile ? 7 : 10;
   function criarJato(material) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((SEG_J + 1) * (LADOS_J + 1) * 3), 3));
@@ -1125,6 +1168,7 @@ export async function criarCena(canvas, { reduzido = false, mobile = false } = {
     camera.position.set(Math.sin(a) * d, 1.3 + estado.orbita * .5 - mouse.ay * .4, Math.cos(a) * d);
     camera.lookAt(0, 1.3, 0);
 
+    if (mobile) recolorirLiquidos();
     renderer.render(cena, camera);
     qualidadeAuto(dt);
   }
@@ -1145,6 +1189,8 @@ export async function criarCena(canvas, { reduzido = false, mobile = false } = {
     if (novo !== pr) { renderer.setPixelRatio(novo); redimensionar(); }
   }
   refazLiquido(0);
+  // celular: sem refração (a passada extra de transmissão desenha a cena 2x por quadro e afoga a GPU)
+  if (mobile) cena.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(materialLeve); });
   prepararGPU(renderer, cena, camera);
   quadro();
 

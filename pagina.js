@@ -6,8 +6,8 @@
      3. "colar adesivo"  -> elementos que batem e grudam (adesivos, carteirinha)
      4. "gelar"          -> termômetro, cristais e rastro do cursor
    ========================================================= */
-import { criarCena } from './copao3d.js?v=20';
-import { criarVitrine } from './vitrine3d.js?v=17';
+import { criarCena } from './copao3d.js?v=22';
+import { criarVitrine } from './vitrine3d.js?v=19';
 
 const { gsap, ScrollTrigger, Lenis } = window;
 gsap.registerPlugin(ScrollTrigger);
@@ -45,6 +45,7 @@ if (!sessionStorage.getItem('nograu18')) {
 }
 document.getElementById('portao-sim').addEventListener('click', () => {
   sessionStorage.setItem('nograu18', '1');
+  window.dispatchEvent(new Event('portao-liberado'));
   gsap.to(portao, { autoAlpha: 0, scale: 1.05, duration: .5, ease: 'power2.in', onComplete: () => { portao.hidden = true; } });
   document.body.classList.remove('travado');
   lenis?.start();
@@ -90,7 +91,14 @@ async function montarHero() {
   }
 
   // pausa o WebGL quando o hero sai da tela (economiza bateria)
-  if (cena) new IntersectionObserver(([e]) => { E.ativo = e.isIntersecting; }).observe(document.getElementById('hero'));
+  // e não desenha enquanto a tela da idade cobre tudo (só gastaria bateria e memória de vídeo)
+  if (cena) {
+    let heroNaTela = true, liberado = portao.hidden;
+    const atualizar = () => { E.ativo = heroNaTela && liberado; };
+    addEventListener('portao-liberado', () => { liberado = true; atualizar(); });
+    new IntersectionObserver(([e]) => { heroNaTela = e.isIntersecting; atualizar(); }).observe(document.getElementById('hero'));
+    atualizar();
+  }
 
   const tl = gsap.timeline({
     defaults: { ease: 'power2.inOut' },
@@ -186,11 +194,12 @@ function ligarMarcas(cena) {
 const termo = document.getElementById('termometro');
 const termoLiq = document.getElementById('termo-liquido');
 const termoVal = document.getElementById('termo-valor');
+let termoGraus = null;
 ScrollTrigger.create({
   start: 0, end: 'max',
   onUpdate: s => {
     const graus = Math.round(28 - 30 * s.progress);
-    termoVal.textContent = `${graus}°`;
+    if (graus !== termoGraus) { termoGraus = graus; termoVal.textContent = `${graus}°`; } // só mexe no texto quando o número muda (evita refazer o layout a cada quadro)
     termoLiq.style.transform = `scaleY(${1 - s.progress * .85})`;
     termo.classList.toggle('nograu', graus <= 0);
   },
@@ -468,7 +477,7 @@ ScrollTrigger.create({ start: 0, end: 'max', onUpdate: st => { progresso.style.t
 const corpoGel = document.querySelector('.geladeira__corpo');
 // cristais de gelo que voam pra fora quando a porta abre
 const cristais = document.querySelector('.geladeira__cristais');
-for (let i = 0; i < 26; i++) cristais.insertAdjacentHTML('beforeend', `<svg aria-hidden="true"><use href="#ic-faisca" /></svg>`);
+for (let i = 0; i < (mobile ? 12 : 26); i++) cristais.insertAdjacentHTML('beforeend', `<svg aria-hidden="true"><use href="#ic-faisca" /></svg>`);
 // no PC a geladeira inteira precisa caber na altura da tela enquanto fica travada: diminui só se precisar
 const caixaGel = document.querySelector('.geladeira__caixa');
 // trava na tela só em tela larga E alta o bastante; celular deitado e telas baixas abrem rolando
@@ -493,9 +502,12 @@ if (!reduzido) {
     scrollTrigger: geladeiraTrava
       ? { trigger: '.geladeira__palco', start: 'center 54%', end: '+=900', pin: true, scrub: 1, refreshPriority: -1,
           onUpdate: st => corpoGel.classList.toggle('fechada', st.progress < .08) }
-      : { trigger: '.geladeira__corpo', start: 'top 80%', end: 'bottom 75%', scrub: 1,
-      onUpdate: st => corpoGel.classList.toggle('fechada', st.progress < .08) },
+      // celular / tela baixa: a abertura toca sozinha (1,5 s) quando a geladeira aparece, em vez de
+      // acompanhar o dedo: acender luz por luz a cada quadro de rolagem travava celular fraco
+      : { trigger: '.geladeira__corpo', start: 'top 70%', toggleActions: 'play none none none',
+          onEnter: () => corpoGel.classList.remove('fechada') },
   });
+  if (!geladeiraTrava) tlGel.timeScale(.5);
   tlGel
     // tranco: a geladeira treme e o adesivo pula
     .to(corpoGel, { keyframes: { x: [0, -6, 6, -4, 4, -2, 0] }, duration: .12, ease: 'none' }, 0)
@@ -722,13 +734,28 @@ document.getElementById('combo-escolhas').addEventListener('change', e => {
 atualizarCombo();
 
 /* ---------- 23. Vitrine 3D: produtos girando na geladeira e no palco do copão ---------- */
-criarVitrine({ reduzido, mobile }).then(v => {
-  vitrine = v;
-  ScrollTrigger.refresh();   // as prateleiras 3D mudam a altura da geladeira: recalcula onde ela trava
-  atualizarCopao();
-  atualizarCombo();
-  definirModo(document.querySelector('input[name="modo"]:checked').value);
-}).catch(erro => console.warn('Vitrine 3D indisponível:', erro));
+function ligarVitrine() {
+  criarVitrine({ reduzido, mobile }).then(v => {
+    vitrine = v;
+    ScrollTrigger.refresh();   // as prateleiras 3D mudam a altura da geladeira: recalcula onde ela trava
+    atualizarCopao();
+    atualizarCombo();
+    definirModo(document.querySelector('input[name="modo"]:checked').value);
+  }).catch(erro => console.warn('Vitrine 3D indisponível:', erro));
+}
+if (!mobile) ligarVitrine();
+else {
+  // celular: montar o copão do topo E a geladeira de uma vez, ainda na tela da idade, estourava a
+  // memória de celular mais simples (a aba fechava). A geladeira só é montada depois de passar
+  // da idade e quando a pessoa chega a umas 2 telas dela.
+  const perto = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting) || !portao.hidden) return;
+    perto.disconnect(); ligarVitrine();
+  }, { rootMargin: '250% 0px' });
+  const vigiarGeladeira = () => ['geladeira', 'monte'].forEach(id => perto.observe(document.getElementById(id)));
+  if (portao.hidden) vigiarGeladeira();
+  else document.getElementById('portao-sim').addEventListener('click', () => setTimeout(vigiarGeladeira, 700));
+}
 
 /* ---------- 24. Equipe: funcionário destaque + leque de cartas ---------- */
 // TROCAR pelos funcionários de verdade: nome, função, setor (igual aos chips), foto (ex.: 'assets/equipe/carlos.webp')

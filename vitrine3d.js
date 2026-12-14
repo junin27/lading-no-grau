@@ -9,8 +9,7 @@
    ========================================================= */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { carregarPecas, estudioDeFoto, materialLiquido, vidroGarrafa, copaoPronto, prepararGPU } from './copao3d.js?v=20';
+import { carregarPecas, estudioDeFoto, materialLiquido, vidroGarrafa, copaoPronto, prepararGPU, materialLeve, recolorirLiquidos, draco } from './copao3d.js?v=22';
 
 const vidroPET = () => vidroGarrafa('#f4fbff');
 // materiais da vitrine.glb trocados pelos do site (vidro com Fresnel, líquido com transmissão)
@@ -65,31 +64,6 @@ function lado(...objs) { // põe os objetos lado a lado, apoiados no chão
   return g;
 }
 
-// no celular: vidro e líquido sem "transmissão" (o efeito de refração custa uma passada extra
-// de desenho por produto). Vira transparente simples, quase igual nesse tamanho, e bem mais leve.
-// Muda o material no lugar (o copão continua mudando a cor dele) e guarda os líquidos para recolorir.
-const liquidosLeves = [];
-function materialLeve(m) {
-  if (!m.transmission || m.userData.leve) return;
-  m.userData.leve = true;
-  const tingido = m.attenuationColor && Number.isFinite(m.attenuationDistance);
-  const dist = m.attenuationDistance, t0 = m.transmission;
-  m.transmission = 0; m.transparent = true; m.depthWrite = false;
-  if (tingido) {
-    // líquido: a cor vinha da "atenuação" (luz atravessando); agora vem direto da cor do material
-    const c = m.attenuationColor, claro = c.r * .3 + c.g * .59 + c.b * .11 > .7; // água e vodka: cor quase branca
-    m.userData.tinta = claro ? .35 : 1;
-    m.opacity = claro ? .5 : dist > 1 ? .72 : .88;
-    // água e vodka: um brilho azul-gelo próprio, senão no fundo escuro da geladeira viram cinza
-    if (claro) { m.emissive.set('#3d6f99'); m.emissiveIntensity = .55; }
-    liquidosLeves.push(m);
-  } else m.opacity = Math.min(m.opacity ?? 1, .3 + (1 - t0) * .7); // vidro colorido (âmbar, verde)
-  m.needsUpdate = true;
-}
-const branco = new THREE.Color('#ffffff');
-function recolorirLiquidos() {
-  for (const m of liquidosLeves) m.color.copy(branco).lerp(m.attenuationColor, m.userData.tinta);
-}
 
 export async function criarVitrine({ reduzido = false, mobile = false } = {}) {
   // O WebGL desenha num canvas fora da página; cada produto é copiado para um canvas
@@ -106,8 +80,7 @@ export async function criarVitrine({ reduzido = false, mobile = false } = {}) {
   let bufL = 0, bufA = 0; // tamanho do canvas de desenho (cresce até caber a maior janela)
   const ambiente = new THREE.PMREMGenerator(renderer).fromScene(estudioDeFoto(), .01).texture;
 
-  const draco = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
-  const [pecas, vit] = await Promise.all([carregarPecas(), new GLTFLoader().setDRACOLoader(draco).loadAsync('./assets/vitrine.glb?v=6')]);
+  const [pecas, vit] = await Promise.all([carregarPecas(), new GLTFLoader().setDRACOLoader(draco()).loadAsync('./assets/vitrine.glb?v=6')]);
   vit.scene.traverse(o => { if (o.isMesh) corrigirVitrine(o); });
   const doGLB = nome => { const o = vit.scene.getObjectByName(nome).clone(); o.position.set(0, 0, 0); return o; };
   const garrafa = id => { const o = pecas.whiskies[id].clone(); o.position.set(0, 0, 0); return o; };

@@ -56,8 +56,8 @@ body.travado { overflow: hidden; }
 .portao {
   position: fixed; inset: 0; z-index: 100;
   display: grid; place-items: center; padding: 24px;
-  background: radial-gradient(circle at 50% 40%, rgba(245, 164, 23, .25), transparent 60%), rgba(11, 11, 12, .96);
-  backdrop-filter: blur(8px);
+  background: radial-gradient(circle at 50% 40%, rgba(245, 164, 23, .25), transparent 60%), rgba(11, 11, 12, .97);
+  /* sem desfoque do fundo: a tela já é quase opaca e o desfoque em tela cheia pesava no celular */
 }
 .portao[hidden] { display: none; }
 .portao__caixa { max-width: 420px; text-align: center; display: grid; gap: 18px; justify-items: center; }
@@ -376,12 +376,13 @@ html { overflow-x: clip; }
 /* ---------- botões: reflexo que corre ---------- */
 .btn { position: relative; overflow: hidden; isolation: isolate; }
 .btn::after {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%) -150% 0 / 60% 100% no-repeat;
-  animation: reflexo 3.6s ease-in-out infinite;
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 60%; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: reflexo 3.6s ease-in-out infinite; /* anda com transform: a placa de vídeo move, sem repintar o botão */
 }
 .btn--fantasma::after { display: none; }
-@keyframes reflexo { 0%, 60% { background-position: -150% 0; } 100% { background-position: 250% 0; } }
+@keyframes reflexo { 0%, 60% { transform: translateX(-100%); } 100% { transform: translateX(167%); } }
 
 /* ---------- GELADEIRA ---------- */
 .geladeira {
@@ -979,3 +980,9 @@ html:not(.tem-vitrine3d) .slot3d { height: 0; }
   .destaque__foto { animation: none; }
   .geladeira__letreiro span { animation: none; }
 }
+
+/* v19: o que muda a cada quadro da rolagem vira camada própria da placa de vídeo
+   (mexe só a camada, sem redesenhar a página inteira a cada movimento do dedo) */
+.progresso i, .hero__fundo-texto, .tela3d { will-change: transform; } /* .tela3d: cada produto 3D vira camada própria (senão cada quadro dele repinta o fundo da página) */
+/* a lágrima, a rachadura e a moeda agora ficam desenhadas direto nos adesivos (não mais via <use>):
+   animação dentro de cópia <use> ignorava a pausa fora da tela e repintava a página inteira a cada quadro */
