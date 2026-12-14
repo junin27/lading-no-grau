@@ -1,0 +1,7 @@
+# só o site vai pro ar: index.html, estilo.css, os .js e a pasta assets
+blender/
+entrega/
+.claude/
+README.md
+assets/equipe/*.jpeg
+assets/equipe/*.jpg

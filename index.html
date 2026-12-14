@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>No Grau — A gelada oficial dos universitários | Rio Verde/GO</title>
+  <meta name="description" content="Distribuidora No Grau, no Setor Universitário de Rio Verde/GO: cerveja trincando, gelo de sabor, energético e o copão do jeito que a república gosta. Aberto até as 3h.">
+  <meta name="theme-color" content="#0B0B0C">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Kaushan+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilo.css?v=13">
+  <!-- mapa de importação: diz ao navegador de onde vem o three.js -->
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+
+<!-- Logo redesenhada em SVG a partir do selo da loja (troque pelo arquivo original quando tiver) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="arco-logo" d="M 34 104 A 66 66 0 0 1 166 104" />
+    <symbol id="logo" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="96" fill="#0B0B0C" stroke="#F5A417" stroke-width="5" />
+      <circle cx="100" cy="100" r="84" fill="none" stroke="#F5A417" stroke-width="1.5" opacity=".6" />
+      <text font-family="Anton, Impact, sans-serif" font-size="15" letter-spacing="2.2" fill="#FFF6E0">
+        <textPath href="#arco-logo" startOffset="50%" text-anchor="middle">DISTRIBUIDORA DE BEBIDAS</textPath>
+      </text>
+      <!-- trigo -->
+      <g fill="#F5A417" opacity=".9">
+        <ellipse cx="30" cy="128" rx="4" ry="9" transform="rotate(-30 30 128)" /><ellipse cx="36" cy="142" rx="4" ry="9" transform="rotate(-45 36 142)" /><ellipse cx="46" cy="154" rx="4" ry="9" transform="rotate(-60 46 154)" />
+        <ellipse cx="170" cy="128" rx="4" ry="9" transform="rotate(30 170 128)" /><ellipse cx="164" cy="142" rx="4" ry="9" transform="rotate(45 164 142)" /><ellipse cx="154" cy="154" rx="4" ry="9" transform="rotate(60 154 154)" />
+      </g>
+      <!-- canecas brindando -->
+      <g transform="rotate(-12 82 96)">
+        <path d="M60 92 q-12 0 -12 12 q0 12 12 12" fill="none" stroke="#F5A417" stroke-width="5" />
+        <rect x="62" y="78" width="38" height="44" rx="6" fill="#F5A417" /><rect x="68" y="86" width="5" height="30" rx="2" fill="#FFD36B" />
+        <circle cx="66" cy="78" r="8" fill="#FFF6E0" /><circle cx="78" cy="73" r="10" fill="#FFF6E0" /><circle cx="92" cy="75" r="9" fill="#FFF6E0" /><circle cx="100" cy="80" r="6" fill="#FFF6E0" />
+      </g>
+      <g transform="rotate(12 118 96)">
+        <path d="M140 92 q12 0 12 12 q0 12 -12 12" fill="none" stroke="#F5A417" stroke-width="5" />
+        <rect x="100" y="78" width="38" height="44" rx="6" fill="#F5A417" /><rect x="127" y="86" width="5" height="30" rx="2" fill="#FFD36B" />
+        <circle cx="100" cy="80" r="6" fill="#FFF6E0" /><circle cx="108" cy="75" r="9" fill="#FFF6E0" /><circle cx="122" cy="73" r="10" fill="#FFF6E0" /><circle cx="134" cy="78" r="8" fill="#FFF6E0" />
+      </g>
+      <text x="100" y="146" text-anchor="middle" font-family="'Kaushan Script', cursive" font-size="42" fill="#FFF6E0" stroke="#0B0B0C" stroke-width="7" paint-order="stroke">No Grau</text>
+      <text x="104" y="174" text-anchor="middle" font-family="'Kaushan Script', cursive" font-size="27" fill="#F5A417" stroke="#0B0B0C" stroke-width="5" paint-order="stroke">Beer</text>
+    </symbol>
+    <symbol id="icone-zap" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3Z"/>
+    </symbol>
+
+    <!-- Ícones desenhados à mão em SVG: traço grosso e arredondado, estilo adesivo -->
+      <symbol id="ic-cerveja" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h21v22a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5z" /><path d="M31 21h4a5 5 0 0 1 5 5v5a5 5 0 0 1-5 5h-4" /><path d="M8 17a5 5 0 0 1 4-7 6 6 0 0 1 10-3 5 5 0 0 1 9 3 4 4 0 0 1 2 7z" fill="currentColor" fill-opacity=".25" /><path d="M16 24v13M21 24v13M26 24v13" opacity=".5" /></symbol>
+      <symbol id="ic-destilado" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9h8v4c0 3 7 4 7 11v18a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V24c0-7 7-8 7-11z" /><rect x="19" y="3" width="10" height="6" rx="1.5" fill="currentColor" fill-opacity=".4" /><rect x="17" y="27" width="14" height="10" rx="2" fill="currentColor" fill-opacity=".25" /></symbol>
+      <symbol id="ic-energetico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="5" width="22" height="38" rx="5" /><path d="M14 11h20M14 37h20" /><path d="M26 15l-7 11h6l-3 9 8-12h-6z" fill="currentColor" /></symbol>
+      <symbol id="ic-gelo" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l16 9v19l-16 9-16-9V14z" /><path d="M8 14l16 9 16-9M24 23v19" /><path d="M13 20l5 3M30 9l4 2" opacity=".6" /><path d="M24 23l16-9-16-9-16 9z" fill="currentColor" fill-opacity=".2" /></symbol>
+      <symbol id="ic-refri" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16h24l-3 27H15z" /><path d="M9 16h30" /><path d="M26 16l4-11h6" /><circle cx="20" cy="26" r="1.6" fill="currentColor" /><circle cx="27" cy="32" r="1.6" fill="currentColor" /><circle cx="21" cy="37" r="1.2" fill="currentColor" /></symbol>
+      <symbol id="ic-copao" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13h28l-4 31H14z" /><path d="M8 13h32" /><path d="M28 13l5-10" /><rect x="14" y="17" width="8" height="8" rx="2" fill="currentColor" fill-opacity=".3" transform="rotate(-12 18 21)" /><rect x="24" y="19" width="8" height="8" rx="2" fill="currentColor" fill-opacity=".3" transform="rotate(10 28 23)" /><path d="M13 31h22" opacity=".5" /></symbol>
+      <symbol id="ic-aprovado" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4h18l8 8v32H11z" /><path d="M29 4v8h8" /><path d="M15 36l5-14 5 14M17 31h6" /><path d="M31 25v8M27 29h8" /><path d="M15 15h8" opacity=".5" /></symbol>
+      <symbol id="ic-reprovado" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18" /><path d="M14 20q3 3 6 0M28 20q3 3 6 0" /><path d="M17 35q7-6 14 0" /><path class="lagrima" d="M15 25q-3 5 0 7 3-2 0-7z" fill="currentColor" /><path class="lagrima lagrima--2" d="M33 25q-3 5 0 7 3-2 0-7z" fill="currentColor" /></symbol>
+      <symbol id="ic-provas" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="27" r="15" /><path d="M24 18v9l6 4" /><path d="M7 13l7-6M41 13l-7-6" /><path d="M14 40l-3 4M34 40l3 4" /><circle cx="24" cy="27" r="1.5" fill="currentColor" /></symbol>
+      <symbol id="ic-tcc" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l21-9 21 9-21 9z" fill="currentColor" fill-opacity=".25" /><path d="M12 22v9c0 5 24 5 24 0v-9" /><path d="M41 20v11" /><circle cx="41" cy="34" r="2.4" fill="currentColor" /></symbol>
+      <symbol id="ic-fora" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 42S6 31 6 18a9 9 0 0 1 18-4 9 9 0 0 1 18 4c0 13-18 24-18 24z" fill="currentColor" fill-opacity=".2" /><path class="racha" d="M24 14l-4 8 6 5-4 7 2 8" /></symbol>
+      <symbol id="ic-calouro" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22L24 6l19 16" /><path d="M10 18v25h28V18" /><path d="M24 38s-7-4-7-9a3.5 3.5 0 0 1 7-1 3.5 3.5 0 0 1 7 1c0 5-7 9-7 9z" fill="currentColor" /></symbol>
+      <symbol id="ic-pix" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="13" width="40" height="22" rx="4" /><circle cx="24" cy="24" r="6" fill="currentColor" fill-opacity=".25" /><path d="M10 19h.01M38 29h.01" stroke-width="4" /><path class="moeda" d="M33 4a4 4 0 1 0 .01 0z" fill="currentColor" fill-opacity=".35" /></symbol>
+      <symbol id="ic-sexta" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="38" height="34" rx="5" /><path d="M5 18h38M15 5v8M33 5v8" /><text x="24" y="37" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="14" fill="currentColor" stroke="none" letter-spacing="1">SEX</text></symbol>
+      <symbol id="ic-estrela" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l6.2 12.6 13.8 2-10 9.8 2.4 13.8L24 35.7l-12.4 6.5L14 28.4 4 18.6l13.8-2z" /></symbol>
+      <symbol id="ic-estrela-cheia" viewBox="0 0 48 48" fill="currentColor" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l6.2 12.6 13.8 2-10 9.8 2.4 13.8L24 35.7l-12.4 6.5L14 28.4 4 18.6l13.8-2z" /></symbol>
+      <symbol id="ic-seta" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6v32M12 27l12 12 12-12" /></symbol>
+      <symbol id="ic-seta-esq" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M30 8L14 24l16 16" /></symbol>
+      <symbol id="ic-seta-dir" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8l16 16-16 16" /></symbol>
+      <symbol id="ic-arrastar" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 22V9a3 3 0 0 1 6 0v11M24 19v-3a3 3 0 0 1 6 0v5M30 20a3 3 0 0 1 6 0v8c0 9-6 14-13 14s-10-4-13-10l-3-6a3 3 0 0 1 5-3l4 5" /><path d="M4 8h8M8 4l-4 4 4 4M44 8h-8M40 4l4 4-4 4" stroke-width="2.2" /></symbol>
+      <symbol id="ic-porcento" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M36 12L12 36" /><circle cx="14" cy="14" r="5" /><circle cx="34" cy="34" r="5" /></symbol>
+      <symbol id="ic-check" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 25l10 10 20-22" /></symbol>
+      <symbol id="ic-coroa" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 36l-2-22 11 9 9-15 9 15 11-9-2 22z" fill="currentColor" fill-opacity=".3" /><path d="M8 42h32" /></symbol>
+      <symbol id="ic-mascara" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18c6-3 14-3 20 2 6-5 14-5 20-2-1 9-5 14-11 14-5 0-6-5-9-5s-4 5-9 5C9 32 5 27 4 18z" fill="currentColor" fill-opacity=".3" /><path d="M13 22h5M30 22h5" /></symbol>
+      <symbol id="ic-pessoa" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="15" r="8" /><path d="M8 43c0-9 7-15 16-15s16 6 16 15" /></symbol>
+      <symbol id="ic-pin" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 44S9 29 9 19a15 15 0 0 1 30 0c0 10-15 25-15 25z" /><circle cx="24" cy="19" r="5" fill="currentColor" fill-opacity=".3" /></symbol>
+      <symbol id="ic-virar" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M38 14A16 16 0 0 0 9 20M10 34a16 16 0 0 0 29-6" /><path d="M38 5v9h-9M10 43v-9h9" /></symbol>
+      <symbol id="ic-semcarro" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 30l3-10c1-3 3-4 6-4h12c3 0 5 1 6 4l3 10v8H9z" /><circle cx="15" cy="32" r="2" fill="currentColor" /><circle cx="33" cy="32" r="2" fill="currentColor" /><circle cx="24" cy="24" r="21" stroke-width="3.2" /><path d="M9 9l30 30" stroke-width="3.2" /></symbol>
+      <symbol id="ic-chat" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h36v24H20l-9 8v-8H6z" /><path d="M14 19h20M14 26h12" /></symbol>
+      <symbol id="ic-balcao" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h40M7 22v20h34V22" /><path d="M14 22V12l4-6h2l4 6v10M30 22v-8h8v8" /><path d="M7 30h34" opacity=".5" /></symbol>
+      <symbol id="ic-caixa" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="20" width="36" height="22" rx="3" /><path d="M12 20V8h24v12" /><path d="M16 14h16M14 28h4M22 28h4M30 28h4M14 35h20" /></symbol>
+      <symbol id="ic-moto" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="34" r="7" /><circle cx="37" cy="34" r="7" /><path d="M11 34l8-12h12l6 12M27 22l-3-8h-6M31 22l4-6h6" /><rect x="3" y="16" width="12" height="9" rx="2" fill="currentColor" fill-opacity=".3" /></symbol>
+      <symbol id="ic-enviar" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22L44 6 34 42l-11-13z" fill="currentColor" fill-opacity=".25" /><path d="M23 29L44 6" /></symbol>
+      <symbol id="ic-combo" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="25" width="38" height="18" rx="3" /><path d="M5 32h38M17 25v18M31 25v18" /><path d="M10 25V15l2-3V5h3v7l2 3v10M24 25V13l2-3V4h3v6l2 3v12" /><path d="M35 25v-8h6v8" /></symbol>
+      <symbol id="ic-brinde" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h12l-1 14a5 5 0 0 1-10 0z" transform="rotate(-14 14 20)" /><path d="M28 8h12l-1 14a5 5 0 0 1-10 0z" transform="rotate(14 34 20)" /><path d="M14 27v12M34 27v12M9 41h10M29 41h10" /><path d="M24 3v5M19 5l2 3M29 5l-2 3" /></symbol>
+      <symbol id="ic-faisca" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4c2 12 8 18 20 20-12 2-18 8-20 20-2-12-8-18-20-20 12-2 18-8 20-20z" fill="currentColor" /></symbol>
+  </defs>
+</svg>
+
+<!-- Portão +18: obrigatório para site de bebida alcoólica -->
+<div class="portao" id="portao" role="dialog" aria-modal="true" aria-labelledby="portao-titulo" hidden>
+  <div class="portao__caixa">
+    <svg aria-hidden="true"><use href="#logo" /></svg>
+    <h2 id="portao-titulo">Ei, calouro! Você tem 18 anos ou mais?</h2>
+    <p>Aqui só entra quem já pode brindar.</p>
+    <div class="portao__botoes">
+      <button class="btn" id="portao-sim">Tenho 18+</button>
+      <button class="btn btn--fantasma" id="portao-nao">Ainda não</button>
+    </div>
+    <p class="portao__nao" id="portao-msg" aria-live="polite"></p>
+  </div>
+</div>
+
+<canvas id="rastro" aria-hidden="true"></canvas>
+
+<!-- barra de progresso: um "chope" que enche conforme você rola -->
+<div class="progresso" aria-hidden="true"><i id="progresso"></i></div>
+
+<header class="topo">
+  <a class="topo__logo" href="#hero" aria-label="No Grau, voltar ao início"><svg aria-hidden="true"><use href="#logo" /></svg></a>
+  <div class="topo__acoes">
+    <span class="topo__status"><i class="ponto" id="ponto-status"></i><span id="texto-status">Aberto até as 3h</span></span>
+    <a class="btn btn--zap" data-zap data-msg="Olá! Gostaria de fazer um pedido no No Grau." href="https://wa.me/5564999251291?text=Ol%C3%A1%21%20Gostaria%20de%20fazer%20um%20pedido%20no%20No%20Grau." target="_blank" rel="noopener">
+      <svg aria-hidden="true"><use href="#icone-zap" /></svg><span>Pedir no Zap</span>
+    </a>
+  </div>
+</header>
+
+<!-- Termômetro: desce até -2 °C conforme você rola -->
+<div class="termometro" id="termometro" aria-hidden="true">
+  <span class="termometro__selo">no grau!</span>
+  <div class="termometro__tubo"><div class="termometro__liquido" id="termo-liquido"></div></div>
+  <div class="termometro__bulbo"></div>
+  <span class="termometro__valor" id="termo-valor">28°</span>
+</div>
+
+<main>
+  <!-- =============== HERO 3D: o copão sendo montado =============== -->
+  <section class="hero" id="hero">
+    <div class="hero__fundo-texto" aria-hidden="true">NO GRAU</div>
+    <canvas id="copao" aria-label="Animação 3D: whisky, energético e gelo de sabor sendo despejados num copão"></canvas>
+
+    <div class="hero__titulo">
+      <p class="chapeu">Distribuidora No Grau • Setor Universitário • Rio Verde/GO</p>
+      <h1>A gelada oficial <span class="script">dos universitários</span></h1>
+      <p class="hero__sub">Cerveja, destilado, energético, refri, água e gelo: a geladeira inteira trincando até as 3h. E o copão? É só o clássico da casa.</p>
+    </div>
+    <!-- seletor de marcas: troca a garrafa e a lata do 3D na hora -->
+    <form class="marcas" id="marcas-hero" aria-label="Escolha as marcas do seu copão">
+      <div class="marcas__grupo" role="radiogroup" aria-label="Whisky">
+        <label><input type="radio" name="h-whisky" value="jack" checked><span>Jack Daniel's</span></label>
+        <label><input type="radio" name="h-whisky" value="redlabel"><span>Red Label</span></label>
+        <label><input type="radio" name="h-whisky" value="whitehorse"><span>White Horse</span></label>
+      </div>
+      <span class="marcas__mais" aria-hidden="true">+</span>
+      <div class="marcas__grupo" role="radiogroup" aria-label="Energético">
+        <label><input type="radio" name="h-energetico" value="redbull" checked><span>Red Bull</span></label>
+        <label><input type="radio" name="h-energetico" value="monster"><span>Monster</span></label>
+      </div>
+    </form>
+    <div class="hero__dica" aria-hidden="true"><b><svg><use href="#ic-seta" /></svg>Role para baixo</b><small>pra ver o clássico da casa sendo montado</small><span></span></div>
+
+    <div class="passo" data-passo="1"><small>PASSO 01 · GELO</small><b>Gelo de sabor</b><p>Primeiro o barrão de coco. É ele que segura o copão trincando até o fim.</p></div>
+    <div class="passo" data-passo="2"><small>PASSO 02 · WHISKY</small><b data-nome="whisky">Jack Daniel's</b><p>A base do rolê, direto no gelo.</p></div>
+    <div class="passo" data-passo="3"><small>PASSO 03 · ENERGÉTICO</small><b data-nome="energetico">Red Bull</b><p>Completa o copão (e aguenta a prova das 7h).</p></div>
+
+    <div class="hero__final">
+      <h2>Copão montado. No grau.</h2>
+      <p class="hero__final-sub">Esse é só o clássico da casa. <b>A geladeira inteira tá aqui embaixo</b> <svg class="ic-mini seta-pula" aria-hidden="true"><use href="#ic-seta" /></svg></p>
+    </div>
+  </section>
+
+  <!-- espuma escorrendo da seção de cima -->
+  <svg class="espuma" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="1440" height="70" fill="#0B0B0C" />
+    <path fill="#F5A417" d="M0 40 C60 40 70 70 110 70 C150 70 150 30 200 30 C260 30 250 62 300 62 C350 62 340 24 420 24 C480 24 470 58 520 58 C560 58 570 36 640 36 C700 36 690 70 750 70 C810 70 790 28 860 28 C930 28 920 60 980 60 C1030 60 1030 34 1100 34 C1160 34 1150 66 1210 66 C1260 66 1270 30 1340 30 C1400 30 1400 48 1440 48 L1440 70 L0 70 Z" />
+  </svg>
+
+  <!-- =============== FAIXAS =============== -->
+  <section class="faixas" aria-label="O que tem na No Grau">
+    <div class="faixa faixa--a"><div class="faixa__trilho"><span>Cerveja trincando</span><span>Destilados</span><span>Energético</span><span>Gelo e gelo de sabor</span><span>Refri e água</span><span>Aberto até as 3h</span></div><div class="faixa__trilho" aria-hidden="true"><span>Cerveja trincando</span><span>Destilados</span><span>Energético</span><span>Gelo e gelo de sabor</span><span>Refri e água</span><span>Aberto até as 3h</span></div></div>
+    <div class="faixa faixa--b" aria-hidden="true"><div class="faixa__trilho"><span>A gelada oficial dos universitários</span><span>O copão é tradição</span><span>A geladeira é inteira sua</span><span>Rio Verde</span></div><div class="faixa__trilho"><span>A gelada oficial dos universitários</span><span>O copão é tradição</span><span>A geladeira é inteira sua</span><span>Rio Verde</span></div></div>
+  </section>
+
+  <!-- =============== GELADEIRA: mostra que a loja vende de tudo (as portas abrem com o scroll) =============== -->
+  <!-- CONFIRMAR com a loja: categorias e exemplos são os típicos de distribuidora -->
+  <section class="secao geladeira" id="geladeira">
+    <div class="secao__cabeca">
+      <h2 class="cai">Tem de tudo <em>na geladeira</em></h2>
+      <p>A No Grau é distribuidora completa: do fardo da rep ao gelo do churrasco. O copão é a tradição da casa, mas está longe de ser o cardápio inteiro.</p>
+    </div>
+    <div class="geladeira__palco">
+      <div class="geladeira__caixa">
+      <div class="geladeira__letreiro" aria-hidden="true"><span>NO GRAU</span><i>−2°</i></div>
+      <div class="geladeira__corpo">
+        <div class="geladeira__nevoa" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <ul class="prateleiras">
+          <li class="item"><div class="slot3d" data-modelo="cerveja" aria-hidden="true"></div><b><svg class="item__ic" aria-hidden="true"><use href="#ic-cerveja" /></svg>Cervejas</b><span>Brahma, Heineken, Corona: lata, long neck, litrão e o fardo da rep</span></li>
+          <li class="item"><div class="slot3d" data-modelo="destilado" aria-hidden="true"></div><b><svg class="item__ic" aria-hidden="true"><use href="#ic-destilado" /></svg>Destilados</b><span>Whisky, vodka, gin, cachaça e licor</span></li>
+          <li class="item"><div class="slot3d" data-modelo="energetico" aria-hidden="true"></div><b><svg class="item__ic" aria-hidden="true"><use href="#ic-energetico" /></svg>Energéticos</b><span>Lata, Baly de 2 litros e o pack da semana de prova</span></li>
+          <li class="item"><div class="slot3d" data-modelo="gelo" aria-hidden="true"></div><b><svg class="item__ic" aria-hidden="true"><use href="#ic-gelo" /></svg>Gelo</b><span>Cubo, barra e gelo de sabor pra todo gosto</span></li>
+          <li class="item"><div class="slot3d" data-modelo="agua" aria-hidden="true"></div><b><svg class="item__ic" aria-hidden="true"><use href="#ic-refri" /></svg>Refri, água e suco</b><span>Pra misturar e pra quem vai dirigir</span></li>
+          <li class="item item--destaque"><div class="slot3d" data-modelo="copao" aria-hidden="true"></div><b><svg class="item__ic" aria-hidden="true"><use href="#ic-copao" /></svg>O copão</b><span>O clássico da casa. Monta o seu lá embaixo <svg class="ic-mini" aria-hidden="true"><use href="#ic-seta" /></svg></span></li>
+        </ul>
+        <div class="geladeira__escuro" aria-hidden="true"></div>
+        <div class="geladeira__rajada" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="geladeira__cristais" aria-hidden="true"></div>
+        <div class="porta porta--esq" aria-hidden="true"><span class="porta__geada"></span><span class="porta__puxador"></span><span class="porta__adesivo">ABRE<br>AÍ</span></div>
+        <div class="porta porta--dir" aria-hidden="true"><span class="porta__geada"></span><span class="porta__puxador"></span><span class="porta__visor">−2°C</span></div>
+      </div>
+      <div class="geladeira__rodape" aria-hidden="true"><i></i><span>FRIO MÁXIMO</span><i></i></div>
+      </div>
+    </div>
+    <div class="geladeira__cta">
+      <p>Não achou o que queria aqui? A gente provavelmente tem.</p>
+      <a class="btn btn--zap" data-zap data-msg="Olá! Gostaria de saber o que tem hoje de possibilidade de produto para comprar." href="https://wa.me/5564999251291?text=Ol%C3%A1%21%20Gostaria%20de%20saber%20o%20que%20tem%20hoje%20de%20possibilidade%20de%20produto%20para%20comprar." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#icone-zap" /></svg>Perguntar</a>
+    </div>
+  </section>
+
+  <!-- =============== MOTIVOS: quadro de adesivos arrastáveis =============== -->
+  <section class="secao motivos" id="motivos">
+    <div class="secao__cabeca">
+      <h2 class="cai">Calendário oficial <em>do universitário</em></h2>
+      <p>Passou, bebe. Reprovou, bebe também. Na faculdade todo acontecimento vira motivo, e a gente garante que a gelada chegue no grau.</p>
+    </div>
+    <div class="quadro" id="quadro">
+      <div class="adesivo" data-anim="pula" style="--giro:-6deg"><svg class="icone" aria-hidden="true"><use href="#ic-aprovado" /></svg><div class="gatilho">Passou na prova?</div><div class="acao">bebe pra comemorar</div></div>
+      <div class="adesivo" data-anim="chora" style="--giro:5deg; --cor:var(--melancia); --texto:var(--espuma)"><svg class="icone" aria-hidden="true"><use href="#ic-reprovado" /></svg><div class="gatilho">Reprovou?</div><div class="acao">bebe pra afogar as lágrimas</div></div>
+      <div class="adesivo" data-anim="treme" style="--giro:-3deg; --cor:var(--neon)"><svg class="icone" aria-hidden="true"><use href="#ic-provas" /></svg><div class="gatilho">Semana de provas?</div><div class="acao">bebe pra aguentar</div></div>
+      <div class="adesivo" data-anim="pula" style="--giro:7deg; --cor:var(--gelo)"><svg class="icone" aria-hidden="true"><use href="#ic-tcc" /></svg><div class="gatilho">Entregou o TCC?</div><div class="acao">bebe porque sobreviveu</div></div>
+      <div class="adesivo" data-anim="quebra" style="--giro:-5deg; --cor:#FF8FB1"><svg class="icone" aria-hidden="true"><use href="#ic-fora" /></svg><div class="gatilho">Levou um fora?</div><div class="acao">bebe pra esquecer</div></div>
+      <div class="adesivo" data-anim="pula" style="--giro:6deg; --cor:var(--espuma)"><svg class="icone" aria-hidden="true"><use href="#ic-calouro" /></svg><div class="gatilho">Chegou calouro na rep?</div><div class="acao">bebe pra dar as boas-vindas</div></div>
+      <div class="adesivo" data-anim="treme" style="--giro:-7deg; --cor:#2BD46A"><svg class="icone" aria-hidden="true"><use href="#ic-pix" /></svg><div class="gatilho">Caiu o pix do estágio?</div><div class="acao">bebe porque tá rico</div></div>
+      <div class="adesivo" data-anim="pula" style="--giro:4deg; --cor:var(--preto); --texto:var(--ambar)"><svg class="icone" aria-hidden="true"><use href="#ic-sexta" /></svg><div class="gatilho">É sexta-feira?</div><div class="acao">bebe porque sim, ué</div></div>
+    </div>
+    <p class="quadro__dica"><svg class="ic-mini" aria-hidden="true"><use href="#ic-arrastar" /></svg> arrasta os adesivos, eles são seus · e bebe com moderação, viu?</p>
+  </section>
+
+  <!-- =============== CARTEIRINHA =============== -->
+  <!-- CONFIRMAR com a loja: quanto é o desconto e como a pessoa vira associada -->
+  <section class="secao associado" id="carteirinha">
+    <div class="associado__mascote" aria-hidden="true"></div>
+    <div class="carteira">
+      <div class="carteira__texto">
+        <span class="parceria"><img src="assets/cerberus-selo.webp" alt="" width="40" height="40">Cerberus <i>×</i> No Grau</span>
+        <h2 class="cai">Associado <em>paga menos</em></h2>
+        <p>A atlética fecha parceria com o No Grau e todo membro dela vira associado: desconto nas compras, na cerveja, no destilado, no gelo, em tudo da geladeira, não só no copão. O membro só mostra a carteirinha da atlética no balcão ou manda o print no Zap.</p>
+        <ul class="beneficios">
+          <li><b><svg aria-hidden="true"><use href="#ic-porcento" /></svg></b>Desconto em todas as compras</li>
+          <li><b><svg aria-hidden="true"><use href="#ic-check" /></svg></b>Vale no balcão e no pedido pelo Zap</li>
+          <li><b><svg aria-hidden="true"><use href="#ic-coroa" /></svg></b>Vale pra todos os membros da atlética parceira</li>
+        </ul>
+        <!-- a atlética pede a associação: o nome dela aparece na carteirinha ao vivo -->
+        <div class="personaliza">
+          <label>Nome da atlética<input id="cart-atletica" maxlength="20" placeholder="Ex.: Cerberus" autocomplete="off"></label>
+          <label>Cursos / faculdade<input id="cart-cursos" maxlength="28" placeholder="Ex.: Engenharias UniRV" autocomplete="off"></label>
+        </div>
+        <a class="btn btn--zap" id="quero-associado" data-zap href="https://wa.me/5564999251291?text=Ol%C3%A1%21%20Somos%20de%20uma%20atl%C3%A9tica%20e%20gostar%C3%ADamos%20de%20solicitar%20a%20associa%C3%A7%C3%A3o%20da%20nossa%20atl%C3%A9tica%20no%20No%20Grau." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#icone-zap" /></svg>Associar minha atlética</a>
+        <p class="associado__nota">Quem pede é a diretoria da atlética. É membro? Chama sua atlética pra fechar com a gente.</p>
+      </div>
+      <div>
+        <div class="cartao-palco">
+          <button class="cartao" id="cartao" aria-label="Carteirinha de associado da atlética Cerberus, parceira No Grau. Clique para virar.">
+            <div class="cartao__face cartao__frente">
+              <div class="cartao__marca" aria-hidden="true"></div>
+              <div class="cartao__topo">
+                <img src="assets/cerberus-selo.webp" alt="" width="54" height="54">
+                <div><strong id="cart-atletica-saida">CERBERUS</strong><small id="cart-cursos-saida">A.A.E.U · ENGENHARIAS</small></div>
+                <span class="cartao__tipo">ASSOCIADO</span>
+              </div>
+              <div class="cartao__foto"><img src="assets/associado-foto.webp" alt="" width="420" height="420"></div>
+              <dl class="cartao__dados">
+                <dt>Nome</dt><dd id="cart-nome-saida">Associado No Grau</dd>
+                <dt>Curso</dt><dd id="cart-curso-saida">Engenharia de Software</dd>
+                <div class="linha"><div><dt>Matrícula</dt><dd>CRB-2026-0042</dd></div><div><dt>Validade</dt><dd>12/2027</dd></div></div>
+              </dl>
+              <div class="cartao__rodape">
+                <svg class="qr" id="qr" viewBox="0 0 21 21" aria-hidden="true"></svg>
+                <span>Parceiro oficial<br><b>desconto No Grau</b></span>
+                <svg class="cartao__nograu" aria-hidden="true"><use href="#logo" /></svg>
+              </div>
+            </div>
+            <div class="cartao__face cartao__verso">
+              <div class="faixa-mag"></div>
+              <img class="verso__selo" src="assets/cerberus-selo.webp" alt="" width="90" height="90">
+              <strong>Associado No Grau</strong>
+              <span>Desconto nas compras · apresente no balcão<br>ou mande o print no Zap</span>
+              <span class="verso__fone">(64) 99925-1291</span>
+              <span class="verso__assina">Cerberus</span>
+            </div>
+          </button>
+        </div>
+        <p class="cartao-dica"><svg class="ic-mini" aria-hidden="true"><use href="#ic-virar" /></svg> clique pra virar a carteirinha</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== MONTE SEU COPÃO =============== -->
+  <section class="secao monte" id="monte">
+    <div class="secao__cabeca">
+      <span class="etiqueta">o clássico da casa</span>
+      <h2 class="cai">Monte seu <em>copão</em></h2>
+      <p>O copão é tradição de república, mas é só um item da geladeira. Escolhe o clássico montado do seu jeito ou leva o combo pronto pra rep.</p>
+    </div>
+    <div class="modos" role="radiogroup" aria-label="Clássico ou combo">
+      <input type="radio" name="modo" id="m-classico" value="classico" checked><label for="m-classico"><svg aria-hidden="true"><use href="#ic-copao" /></svg><span><b>O clássico</b><small>copão do seu jeito</small></span></label>
+      <input type="radio" name="modo" id="m-combo" value="combo"><label for="m-combo"><svg aria-hidden="true"><use href="#ic-combo" /></svg><span><b>O combo</b><small>vodka + energético 2 L + gelo</small></span></label>
+      <span class="modos__fundo" aria-hidden="true"></span>
+    </div>
+    <div class="monte__grade">
+      <form class="escolhas" id="escolhas">
+        <fieldset>
+          <legend><span>1</span><svg class="legend-ic" aria-hidden="true"><use href="#ic-destilado" /></svg>Base</legend>
+          <div class="chips" data-grupo="base">
+            <div class="chip"><input type="radio" name="base" id="b-jack" value="Jack Daniel's" data-marca="jack" data-cor="#9A4A0A" checked><label for="b-jack"><i style="--c:#9A4A0A"></i>Jack Daniel's</label></div>
+            <div class="chip"><input type="radio" name="base" id="b-redlabel" value="Red Label" data-marca="redlabel" data-cor="#B8650F"><label for="b-redlabel"><i style="--c:#B8650F"></i>Red Label</label></div>
+            <div class="chip"><input type="radio" name="base" id="b-whitehorse" value="White Horse" data-marca="whitehorse" data-cor="#C27A1A"><label for="b-whitehorse"><i style="--c:#C27A1A"></i>White Horse</label></div>
+            <div class="chip"><input type="radio" name="base" id="b-zero" value="Sem álcool" data-cor=""><label for="b-zero"><i style="--c:#555"></i>Sem álcool</label></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><span>2</span><svg class="legend-ic" aria-hidden="true"><use href="#ic-energetico" /></svg>Energético</legend>
+          <div class="chips">
+            <div class="chip"><input type="radio" name="energia" id="e-redbull" value="Red Bull" data-marca="redbull" data-cor="#E8D23A" checked><label for="e-redbull"><i style="--c:#E8D23A"></i>Red Bull</label></div>
+            <div class="chip"><input type="radio" name="energia" id="e-monster" value="Monster" data-marca="monster" data-cor="#BFE03A"><label for="e-monster"><i style="--c:#BFE03A"></i>Monster</label></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><span>3</span><svg class="legend-ic" aria-hidden="true"><use href="#ic-gelo" /></svg>Gelo de sabor</legend>
+          <div class="chips">
+            <div class="chip"><input type="radio" name="gelo" id="g-coco" value="Coco" data-cor="#F4F1E8" checked><label for="g-coco"><i style="--c:#F4F1E8"></i>Coco</label></div>
+            <div class="chip"><input type="radio" name="gelo" id="g-melancia" value="Melancia" data-cor="#FF4D6D"><label for="g-melancia"><i style="--c:#FF4D6D"></i>Melancia</label></div>
+            <div class="chip"><input type="radio" name="gelo" id="g-maracuja" value="Maracujá" data-cor="#FFC53D"><label for="g-maracuja"><i style="--c:#FFC53D"></i>Maracujá</label></div>
+            <div class="chip"><input type="radio" name="gelo" id="g-morango" value="Morango" data-cor="#E63950"><label for="g-morango"><i style="--c:#E63950"></i>Morango</label></div>
+            <div class="chip"><input type="radio" name="gelo" id="g-limao" value="Limão" data-cor="#A6E22E"><label for="g-limao"><i style="--c:#A6E22E"></i>Limão</label></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><span>4</span><svg class="legend-ic" aria-hidden="true"><use href="#ic-copao" /></svg>Tamanho</legend>
+          <div class="chips">
+            <div class="chip"><input type="radio" name="tamanho" id="t-500" value="500 ml" data-fill=".62"><label for="t-500">500 ml</label></div>
+            <div class="chip"><input type="radio" name="tamanho" id="t-700" value="700 ml" data-fill=".78" checked><label for="t-700">700 ml</label></div>
+            <div class="chip"><input type="radio" name="tamanho" id="t-1l" value="1 litro" data-fill=".92"><label for="t-1l">1 litro</label></div>
+          </div>
+        </fieldset>
+      </form>
+
+      <!-- combo pronto: aparece no lugar das escolhas quando o modo "combo" está marcado -->
+      <div class="combo" id="combo" hidden>
+        <span class="etiqueta etiqueta--neon">combo da rep</span>
+        <h3 id="combo-titulo">Kislla + Baly + gelo</h3>
+        <div class="combo__escolhas" id="combo-escolhas">
+          <fieldset>
+            <legend><svg class="legend-ic" aria-hidden="true"><use href="#ic-destilado" /></svg>Vodka</legend>
+            <div class="chips">
+              <div class="chip"><input type="radio" name="c-vodka" id="cv-kislla" value="Vodka Kislla 900 ml" data-id="kislla" data-curto="Kislla" checked><label for="cv-kislla"><i style="--c:#d0162a"></i>Kislla 900 ml</label></div>
+              <div class="chip"><input type="radio" name="c-vodka" id="cv-smirnoff" value="Vodka Smirnoff 998 ml" data-id="smirnoff" data-curto="Smirnoff"><label for="cv-smirnoff"><i style="--c:#b8102a"></i>Smirnoff 998 ml</label></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend><svg class="legend-ic" aria-hidden="true"><use href="#ic-energetico" /></svg>Energético 2 L</legend>
+            <div class="chips">
+              <div class="chip"><input type="radio" name="c-energia" id="ce-baly" value="Energético Baly Maçã Verde 2 L" data-id="baly" data-curto="Baly" checked><label for="ce-baly"><i style="--c:#7cc22e"></i>Baly Maçã Verde</label></div>
+              <div class="chip"><input type="radio" name="c-energia" id="ce-no12" value="Energético Nº12 Energy Drink 2 L" data-id="no12" data-curto="Nº12"><label for="ce-no12"><i style="--c:#e01e24"></i>Nº12</label></div>
+              <div class="chip"><input type="radio" name="c-energia" id="ce-extra" value="Energético Extra Power 2 L" data-id="extra" data-curto="Extra Power"><label for="ce-extra"><i style="--c:#f7801e"></i>Extra Power</label></div>
+            </div>
+          </fieldset>
+        </div>
+        <ul class="combo__itens">
+          <li><svg aria-hidden="true"><use href="#ic-destilado" /></svg><b id="combo-vodka">Vodka Kislla</b><small id="combo-vodka-ml">garrafa de 900 ml</small></li>
+          <li><svg aria-hidden="true"><use href="#ic-energetico" /></svg><b id="combo-energia">Energético Baly Maçã Verde</b><small>garrafa de 2 litros</small></li>
+          <li><svg aria-hidden="true"><use href="#ic-gelo" /></svg><b>Saco de gelo</b><small>5 kg de gelo em cubos</small></li>
+        </ul>
+        <p>Rende copão pra roda inteira. É só misturar, gelar e brindar.</p>
+        <a class="btn btn--zap" id="pedir-combo" data-zap data-msg="Olá! Gostaria de pedir o combo do No Grau: 1 Vodka Kislla 900 ml, 1 Energético Baly Maçã Verde 2 L e 1 saco de gelo 5 kg." href="https://wa.me/5564999251291?text=Ol%C3%A1%21%20Gostaria%20de%20pedir%20o%20combo%20do%20No%20Grau%3A%201%20Vodka%20Kislla%20900%20ml%2C%201%20Energ%C3%A9tico%20Baly%20Ma%C3%A7%C3%A3%20Verde%202%20L%20e%201%20saco%20de%20gelo%205%20kg." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#icone-zap" /></svg>Pedir o combo</a>
+      </div>
+
+      <div class="copo2d">
+        <div class="palco3d" data-modelo="palco" aria-hidden="true"><span class="palco3d__chao"></span></div>
+        <svg viewBox="0 0 200 270" role="img" aria-labelledby="resumo-copao">
+          <defs>
+            <clipPath id="clip-copo"><path d="M34 22 L166 22 L148 250 L52 250 Z" /></clipPath>
+            <linearGradient id="brilho-copo" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35" /><stop offset=".25" stop-color="#fff" stop-opacity="0" /><stop offset=".8" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#fff" stop-opacity=".2" /></linearGradient>
+          </defs>
+          <g clip-path="url(#clip-copo)">
+            <rect x="0" y="0" width="200" height="270" fill="rgba(255,246,224,.04)" />
+            <rect id="camada-base" x="0" y="250" width="200" height="0" fill="#B0560B" />
+            <g id="camada-energia-g">
+              <rect id="camada-energia" x="0" y="250" width="200" height="0" fill="#E4E04A" opacity=".88" />
+            </g>
+            <g id="ondas" transform="translate(0 250)">
+              <path class="onda" id="onda-1" fill="#E4E04A" d="M0 0 q25 -8 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 v12 h-400 z" />
+              <path class="onda onda--2" id="onda-2" fill="#fff" d="M0 2 q25 -6 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 v4 h-400 z" />
+            </g>
+            <g id="bolhas2d" fill="#fff"></g>
+            <g id="gelos2d"></g>
+          </g>
+          <!-- parede do copo -->
+          <path d="M34 22 L166 22 L148 250 L52 250 Z" fill="url(#brilho-copo)" stroke="rgba(255,246,224,.75)" stroke-width="3" stroke-linejoin="round" />
+          <rect x="28" y="16" width="144" height="8" rx="4" fill="rgba(255,246,224,.85)" />
+          <g stroke="rgba(255,246,224,.25)" stroke-width="2">
+            <line x1="62" y1="200" x2="64" y2="246" /><line x1="80" y1="200" x2="81" y2="246" /><line x1="100" y1="200" x2="100" y2="246" /><line x1="120" y1="200" x2="119" y2="246" /><line x1="138" y1="200" x2="136" y2="246" />
+          </g>
+        </svg>
+        <p class="copo2d__resumo" id="resumo-copao" aria-live="polite"></p>
+        <a class="btn btn--zap" id="pedir-copao" data-zap href="#" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#icone-zap" /></svg>Mandar no Zap</a>
+        <label class="junto" id="junto-rotulo"><input type="checkbox" id="pedir-junto"> e quero pedir mais coisa da geladeira junto</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== AVALIAÇÃO DOS FUNCIONÁRIOS =============== -->
+  <section class="secao avaliar" id="avaliar">
+    <div class="secao__cabeca">
+      <h2 class="cai">Avalia <em>a galera</em></h2>
+      <p>Quem te atendeu mandou bem ou deixou a cerveja esquentar? Dá a nota, conta como foi e escolhe: com seu nome ou anônimo.</p>
+    </div>
+    <!-- funcionário destaque + equipe em leque de cartas (dados em pagina.js, FUNCIONARIOS) -->
+    <div class="destaque" id="destaque"></div>
+    <div class="leque" id="leque">
+      <ul class="leque__cartas" id="equipe" aria-label="Equipe da No Grau" aria-live="polite"></ul>
+      <div class="leque__controles">
+        <button class="equipe__seta" type="button" data-dir="-1" aria-label="Funcionário anterior"><svg aria-hidden="true"><use href="#ic-seta-esq" /></svg></button>
+        <div class="leque__pontos" id="equipe-pontos" aria-hidden="true"></div>
+        <button class="equipe__seta" type="button" data-dir="1" aria-label="Próximo funcionário"><svg aria-hidden="true"><use href="#ic-seta-dir" /></svg></button>
+      </div>
+    </div>
+    <div class="avaliar__grade">
+      <form class="avaliacao" id="avaliacao" novalidate>
+        <fieldset>
+          <legend><svg class="legend-ic" aria-hidden="true"><use href="#ic-pessoa" /></svg>Quem te atendeu?</legend>
+          <div class="chips chips--setor">
+            <div class="chip"><input type="radio" name="setor" id="s-balcao" value="Balcão" checked><label for="s-balcao"><svg class="ic-mini" aria-hidden="true"><use href="#ic-balcao" /></svg>Balcão</label></div>
+            <div class="chip"><input type="radio" name="setor" id="s-caixa" value="Caixa"><label for="s-caixa"><svg class="ic-mini" aria-hidden="true"><use href="#ic-caixa" /></svg>Caixa</label></div>
+            <div class="chip"><input type="radio" name="setor" id="s-entrega" value="Entrega"><label for="s-entrega"><svg class="ic-mini" aria-hidden="true"><use href="#ic-moto" /></svg>Entrega</label></div>
+            <div class="chip"><input type="radio" name="setor" id="s-zap" value="Atendimento no Zap"><label for="s-zap"><svg class="ic-mini" aria-hidden="true"><use href="#icone-zap" /></svg>Zap</label></div>
+          </div>
+          <input class="campo" id="av-funcionario" maxlength="40" placeholder="Nome de quem te atendeu (se souber)" autocomplete="off">
+        </fieldset>
+
+        <fieldset class="nota">
+          <legend><svg class="legend-ic" aria-hidden="true"><use href="#ic-estrela" /></svg>Sua nota</legend>
+          <div class="estrelas" id="estrelas">
+            <input type="radio" name="nota" id="n5" value="5"><label for="n5" title="5 estrelas"><svg><use href="#ic-estrela" /></svg><span class="sr-only">5 estrelas</span></label>
+            <input type="radio" name="nota" id="n4" value="4"><label for="n4" title="4 estrelas"><svg><use href="#ic-estrela" /></svg><span class="sr-only">4 estrelas</span></label>
+            <input type="radio" name="nota" id="n3" value="3"><label for="n3" title="3 estrelas"><svg><use href="#ic-estrela" /></svg><span class="sr-only">3 estrelas</span></label>
+            <input type="radio" name="nota" id="n2" value="2"><label for="n2" title="2 estrelas"><svg><use href="#ic-estrela" /></svg><span class="sr-only">2 estrelas</span></label>
+            <input type="radio" name="nota" id="n1" value="1"><label for="n1" title="1 estrela"><svg><use href="#ic-estrela" /></svg><span class="sr-only">1 estrela</span></label>
+          </div>
+          <p class="nota__frase" id="nota-frase" aria-live="polite">Toca nas estrelas</p>
+        </fieldset>
+
+        <fieldset>
+          <legend><svg class="legend-ic" aria-hidden="true"><use href="#ic-chat" /></svg>Conta como foi</legend>
+          <textarea class="campo" id="av-comentario" maxlength="400" rows="4" placeholder="Atendimento, rapidez, se a cerveja chegou trincando..."></textarea>
+          <small class="contador" id="av-contador">0/400</small>
+        </fieldset>
+
+        <fieldset>
+          <legend><svg class="legend-ic" aria-hidden="true"><use href="#ic-mascara" /></svg>Como você quer aparecer?</legend>
+          <div class="alternar" role="radiogroup" aria-label="Identificação">
+            <input type="radio" name="ident" id="i-anonimo" value="anonimo" checked><label for="i-anonimo"><svg class="ic-mini" aria-hidden="true"><use href="#ic-mascara" /></svg>Anônimo</label>
+            <input type="radio" name="ident" id="i-nome" value="nome"><label for="i-nome"><svg class="ic-mini" aria-hidden="true"><use href="#ic-pessoa" /></svg>Com meu nome</label>
+            <span class="alternar__fundo" aria-hidden="true"></span>
+          </div>
+          <input class="campo" id="av-autor" maxlength="40" placeholder="Seu nome" autocomplete="name" hidden>
+        </fieldset>
+
+        <button class="btn" type="submit"><svg aria-hidden="true"><use href="#ic-enviar" /></svg>Enviar avaliação</button>
+        <p class="avaliacao__msg" id="av-msg" aria-live="polite"></p>
+      </form>
+
+      <div class="mural">
+        <div class="mural__topo">
+          <div><strong id="mural-media">–</strong><span class="mural__estrelas" id="mural-estrelas" aria-hidden="true"></span></div>
+          <small id="mural-total">nenhuma avaliação ainda</small>
+        </div>
+        <ul class="mural__lista" id="mural-lista"></ul>
+        <p class="mural__vazio" id="mural-vazio">Seja o primeiro a avaliar a galera da No Grau.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============== NÚMEROS =============== -->
+  <section class="secao numeros" aria-label="No Grau em números">
+    <div class="numeros__grade">
+      <div><strong><span class="conta" data-alvo="5" data-casas="1">0</span><svg class="num-ic" aria-hidden="true"><use href="#ic-estrela" /></svg></strong><span>de nota no Google</span></div>
+      <div><strong><span class="conta" data-alvo="3">0</span>h</strong><span>da manhã: é até quando a gente fica aberto</span></div>
+      <div><strong>−<span class="conta" data-alvo="2">0</span>°</strong><span>o ponto que a gente chama de "no grau"</span></div>
+    </div>
+  </section>
+
+  <!-- =============== ONDE =============== -->
+  <section class="secao" id="onde">
+    <div class="onde__grade">
+      <div class="onde__mapa" aria-hidden="true">
+        <div class="rua" style="left:0;right:0;top:48%;height:14px"></div>
+        <div class="rua" style="top:0;bottom:0;left:46%;width:14px"></div>
+        <div class="rua" style="left:0;right:0;top:20%;height:8px;opacity:.5"></div>
+        <div class="rua" style="top:0;bottom:0;left:78%;width:8px;opacity:.5"></div>
+        <span class="rotulo" style="left:8%;top:42%">Rua 9</span>
+        <span class="rotulo" style="left:52%;top:8%">Setor Universitário</span>
+        <span class="rotulo" style="left:8%;bottom:8%">Rio Verde • GO</span>
+        <div class="radar"></div>
+        <svg class="pino" viewBox="0 0 64 84"><path d="M32 2C16 2 4 14 4 30c0 22 28 52 28 52s28-30 28-52C60 14 48 2 32 2Z" fill="#F5A417" /><circle cx="32" cy="30" r="20" fill="#0B0B0C" /><svg x="12" y="10" width="40" height="40"><use href="#logo" /></svg></svg>
+      </div>
+      <div class="onde__info">
+        <h2 class="cai">Cola <em>aqui</em></h2>
+        <dl>
+          <dt><svg class="ic-mini" aria-hidden="true"><use href="#ic-pin" /></svg>Endereço</dt><dd>R. 9, Qd. 26, nº 9 — St. Universitário, Rio Verde/GO</dd>
+          <dt><svg class="ic-mini" aria-hidden="true"><use href="#ic-provas" /></svg>Agora</dt><dd><span id="status-longo">Aberto até as 3h</span> · <span class="relogio" id="relogio">--:--</span></dd>
+          <dt><svg class="ic-mini" aria-hidden="true"><use href="#icone-zap" /></svg>Zap</dt><dd>(64) 99925-1291</dd>
+        </dl>
+        <div class="acoes">
+          <a class="btn" href="https://maps.app.goo.gl/jGKiq7MC8i479jRY9" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#ic-pin" /></svg>Abrir no mapa</a>
+          <a class="btn btn--zap" data-zap data-msg="Olá! Gostaria de tirar uma dúvida com o No Grau." href="https://wa.me/5564999251291?text=Ol%C3%A1%21%20Gostaria%20de%20tirar%20uma%20d%C3%BAvida%20com%20o%20No%20Grau." target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#icone-zap" /></svg>Chamar no Zap</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <svg aria-hidden="true"><use href="#logo" /></svg>
+  <p class="aviso"><svg class="ic-mini" aria-hidden="true"><use href="#ic-semcarro" /></svg> Beba com moderação. Se beber, não dirija.</p>
+  <small>Venda e consumo de bebidas alcoólicas proibidos para menores de 18 anos. No Grau Distribuidora de Bebidas • Rio Verde/GO.</small>
+  <small>Jack Daniel's, Johnnie Walker Red Label, White Horse, Red Bull, Monster, Kislla, Smirnoff, Baly, Nº12, Extra Power, Brahma, Heineken e Corona são marcas de seus respectivos donos. Modelos 3D do Sketchfab: <a href="https://sketchfab.com/3d-models/c6767ab4ce0b4a5897f3f74b58175654" target="_blank" rel="noopener">"Jack Daniels - whiskey"</a> por smakologg (CC BY 4.0), <a href="https://sketchfab.com/3d-models/1193e08ad2494ebabb17c49565903fe5" target="_blank" rel="noopener">"RED LABEL"</a> por Biankk_ (Sketchfab Free Standard), <a href="https://sketchfab.com/3d-models/5e125327498949a59bcc3d0e6998f5aa" target="_blank" rel="noopener">"Whisky White Horse"</a> por Blacker (CC BY 4.0), <a href="https://sketchfab.com/3d-models/b28f6a805511495a8beaef94a5d59f91" target="_blank" rel="noopener">"Red Bull Can"</a> por naufaltaufiq66 (CC BY 4.0) e <a href="https://sketchfab.com/3d-models/498e113c89b64668b953f7929c9d3483" target="_blank" rel="noopener">"Monster Energy Drink Can"</a> por NEEL BAFNA (CC BY 4.0). Modelos reduzidos e ajustados para a web.</small>
+</footer>
+
+<a class="zap-flutuante" data-zap data-msg="Olá! Vim pelo site e gostaria de fazer um pedido no No Grau." href="https://wa.me/5564999251291?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20gostaria%20de%20fazer%20um%20pedido%20no%20No%20Grau." target="_blank" rel="noopener" aria-label="Pedir no WhatsApp">
+  <span class="balao">pssst… tá gelada!</span>
+  <svg aria-hidden="true"><use href="#icone-zap" /></svg>
+</a>
+
+<!-- GSAP + ScrollTrigger (scroll) e Lenis (rolagem suave), versões fixas -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js"></script>
+<script type="module" src="pagina.js?v=28"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# arquivos de trabalho que não vão pro repositório
+entrega/
+.claude/
+.vercel/
+blender/*.blend
+blender/*.blend1
+# modelos baixados do Sketchfab e fotos de loja usadas só como referência
+blender/modelos-prontos/
+blender/fotos-rotulos/
+# foto original do Juca (o site usa assets/equipe/juca.webp)
+assets/equipe/*.jpeg
+assets/equipe/*.jpg
+Thumbs.db
+.DS_Store
+blender/rotulos/*_foto.jpg
