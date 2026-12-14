@@ -835,3 +835,15 @@ if (!reduzido) setInterval(() => {
 }, 3400);
 
 montarHero();
+
+/* ---------- 23. No celular o botão do Zap se recolhe ao rolar para baixo (não cobre o texto) ---------- */
+if (mobile) {
+  const zapFix = document.querySelector('.zap-flutuante');
+  let ultimoY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY, dy = y - ultimoY;
+    if (Math.abs(dy) < 6) return; // ignora tremidinhas do dedo
+    zapFix.classList.toggle('recolhido', dy > 0 && y > 300); // descendo: esconde; subindo ou no topo: mostra
+    ultimoY = y;
+  }, { passive: true });
+}

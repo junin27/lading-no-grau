@@ -929,3 +929,11 @@ html:not(.tem-vitrine3d) .slot3d { height: 0; }
 .rodape a { display: inline-block; padding: 6px 2px; }
 /* status do topo legível no celular */
 @media (max-width: 760px) { #texto-status, .crono { font-size: .75rem; } }
+
+/* ---------- v14: botão do Zap não cobre texto no celular ---------- */
+/* menor e mais no canto; some enquanto a pessoa rola lendo e volta ao rolar para cima */
+@media (max-width: 760px) {
+  .zap-flutuante { width: 54px; height: 54px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), opacity .25s; }
+  .zap-flutuante svg { width: 27px; height: 27px; }
+  .zap-flutuante.recolhido { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+}
