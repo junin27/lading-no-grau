@@ -6,8 +6,8 @@
      3. "colar adesivo"  -> elementos que batem e grudam (adesivos, carteirinha)
      4. "gelar"          -> termômetro, cristais e rastro do cursor
    ========================================================= */
-import { criarCena } from './copao3d.js?v=17';
-import { criarVitrine } from './vitrine3d.js?v=9';
+import { criarCena } from './copao3d.js?v=20';
+import { criarVitrine } from './vitrine3d.js?v=17';
 
 const { gsap, ScrollTrigger, Lenis } = window;
 gsap.registerPlugin(ScrollTrigger);
@@ -246,24 +246,42 @@ if (!reduzido) {
 }
 let zTopo = 10;
 adesivos.forEach(ad => {
-  let inicio = null;
-  ad.addEventListener('pointerdown', e => {
-    ad.setPointerCapture(e.pointerId);
-    inicio = { x: e.clientX - (gsap.getProperty(ad, 'x') || 0), y: e.clientY - (gsap.getProperty(ad, 'y') || 0) };
+  let inicio = null, espera = null, toque0 = null;
+  const pegar = (x, y) => {
+    inicio = { x: x - (gsap.getProperty(ad, 'x') || 0), y: y - (gsap.getProperty(ad, 'y') || 0) };
     ad.style.zIndex = ++zTopo;
     gsap.to(ad, { scale: 1.1, duration: .2 });
-  });
-  ad.addEventListener('pointermove', e => {
-    if (!inicio) return;
-    gsap.set(ad, { x: e.clientX - inicio.x, y: e.clientY - inicio.y });
-  });
+  };
+  const mover = (x, y) => gsap.set(ad, { x: x - inicio.x, y: y - inicio.y });
   const soltar = () => {
+    clearTimeout(espera); espera = null;
     if (!inicio) return;
     inicio = null;
+    ad.classList.remove('pegou');
     gsap.to(ad, { scale: 1, duration: .5, ease: 'elastic.out(1, .4)' }); // gruda de novo
   };
-  ad.addEventListener('pointerup', soltar);
-  ad.addEventListener('pointercancel', soltar);
+  // mouse e caneta: pega na hora
+  ad.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') return;
+    ad.setPointerCapture(e.pointerId);
+    pegar(e.clientX, e.clientY);
+  });
+  ad.addEventListener('pointermove', e => { if (e.pointerType !== 'touch' && inicio) mover(e.clientX, e.clientY); });
+  ad.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') soltar(); });
+  ad.addEventListener('pointercancel', e => { if (e.pointerType !== 'touch') soltar(); });
+  // dedo: precisa SEGURAR um instante para pegar o adesivo; deslizar direto rola a página normalmente
+  ad.addEventListener('touchstart', e => {
+    const t = e.touches[0]; toque0 = { x: t.clientX, y: t.clientY };
+    espera = setTimeout(() => { espera = null; pegar(toque0.x, toque0.y); ad.classList.add('pegou'); navigator.vibrate?.(12); }, 280);
+  }, { passive: true });
+  ad.addEventListener('touchmove', e => {
+    const t = e.touches[0];
+    if (inicio) { e.preventDefault(); mover(t.clientX, t.clientY); return; } // segurando: arrasta e a página não rola
+    if (espera && Math.hypot(t.clientX - toque0.x, t.clientY - toque0.y) > 8) { clearTimeout(espera); espera = null; } // deslizou: é rolagem
+  }, { passive: false });
+  ad.addEventListener('touchend', soltar);
+  ad.addEventListener('touchcancel', soltar);
+  ad.addEventListener('contextmenu', e => e.preventDefault()); // segurar não abre o menu do celular
 });
 
 /* ---------- 8. Carteirinha: inclina com o mouse e vira no clique ---------- */
@@ -421,7 +439,11 @@ if (!reduzido && matchMedia('(pointer: fine)').matches) {
     if (agora - ultimo < 24) return; ultimo = agora;
     cristais.push({ x: e.clientX, y: e.clientY, vida: 1, giro: Math.random() * 6, tam: 3 + Math.random() * 5, vy: .2 + Math.random() * .5 });
   });
+  let sujo = false;
   const desenhar = () => {
+    requestAnimationFrame(desenhar);
+    if (!cristais.length && !sujo) return; // parado: não redesenha a tela inteira à toa
+    sujo = cristais.length > 0;
     ctx.clearRect(0, 0, innerWidth, innerHeight);
     for (let i = cristais.length - 1; i >= 0; i--) {
       const c = cristais[i];
@@ -433,7 +455,6 @@ if (!reduzido && matchMedia('(pointer: fine)').matches) {
       for (let k = 0; k < 3; k++) { ctx.rotate(Math.PI / 3); ctx.moveTo(-c.tam, 0); ctx.lineTo(c.tam, 0); } // floquinho de 6 pontas
       ctx.stroke(); ctx.restore();
     }
-    requestAnimationFrame(desenhar);
   };
   desenhar();
 }
@@ -846,4 +867,17 @@ if (mobile) {
     zapFix.classList.toggle('recolhido', dy > 0 && y > 300); // descendo: esconde; subindo ou no topo: mostra
     ultimoY = y;
   }, { passive: true });
+}
+
+/* ---------- 24. Topo fixo: ganha fundo escuro assim que a página sai do começo ---------- */
+{
+  const topoFixo = document.querySelector('.topo');
+  const marcar = () => topoFixo.classList.toggle('rolou', scrollY > 24);
+  marcar(); addEventListener('scroll', marcar, { passive: true });
+}
+
+/* ---------- 25. Pausa as animações CSS das seções que estão fora da tela (economiza bateria e quadros) ---------- */
+{
+  const vigia = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('fora', !e.isIntersecting)), { rootMargin: '200px 0px' });
+  document.querySelectorAll('main > section, .rodape').forEach(s => vigia.observe(s));
 }

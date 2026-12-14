@@ -326,6 +326,28 @@ async function carregarPecas() {
 /* =========================================================
    criarCena(canvas) -> { estado, garrafa, lata, tampa, gelos, estouro, ... }
    ========================================================= */
+/* ---------- prepara a placa de vídeo antes de cada coisa aparecer ----------
+   Compila os shaders de TUDO (até o que está escondido: tampa voando, gotas, gelo) e envia as texturas.
+   Sem isso, cada objeto que aparecia pela primeira vez travava a tela por um instante no celular. */
+export function prepararGPU(renderer, cena, camera) {
+  const vis = [];
+  cena.traverse(o => {
+    vis.push([o, o.visible]); o.visible = true;
+    const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of mats) for (const v of Object.values(m)) if (v && v.isTexture) { try { renderer.initTexture(v); } catch { /* segue */ } }
+  });
+  // compileAsync cria os programas agora (síncrono) e só espera o "link" em segundo plano
+  const pronto = renderer.compileAsync ? renderer.compileAsync(cena, camera) : (renderer.compile(cena, camera), Promise.resolve());
+  // um desenho de ensaio, escondido num alvo minúsculo: cria as variações que o compile não cobre
+  // (a passada de "transmissão" do vidro e do líquido usa shaders próprios)
+  try {
+    const rt = new THREE.WebGLRenderTarget(16, 16);
+    renderer.setRenderTarget(rt); renderer.render(cena, camera); renderer.setRenderTarget(null); rt.dispose();
+  } catch { /* segue */ }
+  vis.forEach(([o, v]) => { o.visible = v; });
+  return pronto.catch(() => {});
+}
+
 export async function criarCena(canvas, { reduzido = false, mobile = false } = {}) {
   // as fontes precisam estar carregadas antes de desenhar os rótulos
   await Promise.all([
@@ -336,6 +358,7 @@ export async function criarCena(canvas, { reduzido = false, mobile = false } = {
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 1.8));
+  renderer.debug.checkShaderErrors = false;          // não para a página esperando o shader compilar para conferir erro
   renderer.toneMapping = THREE.NeutralToneMapping;   // cores de foto, sem o "estourado" de desenho
   renderer.toneMappingExposure = 1.05;
 
@@ -1103,8 +1126,26 @@ export async function criarCena(canvas, { reduzido = false, mobile = false } = {
     camera.lookAt(0, 1.3, 0);
 
     renderer.render(cena, camera);
+    qualidadeAuto(dt);
+  }
+
+  /* ----- qualidade automática: se o aparelho não segura ~45 quadros/s, baixa a resolução do 3D
+     (de pouco em pouco, até 0,75x; só desce, para não ficar trocando). Celular fraco fica liso; PC e celular bom não perdem nada ----- */
+  let somaDt = 0, nQuadros = 0, folgaQ = 1.5;
+  const prMin = .75;
+  function qualidadeAuto(dt) {
+    if (dt <= 0) return;
+    somaDt += dt; nQuadros++;
+    if (somaDt < 1.5) return; // avalia a cada 1,5 s
+    const fps = nQuadros / somaDt; somaDt = 0; nQuadros = 0;
+    if (folgaQ > 0) { folgaQ -= 1.5; return; } // ignora o comecinho (carregando)
+    const pr = renderer.getPixelRatio();
+    let novo = pr;
+    if (fps < 45 && pr > prMin) novo = Math.max(prMin, pr - .25);
+    if (novo !== pr) { renderer.setPixelRatio(novo); redimensionar(); }
   }
   refazLiquido(0);
+  prepararGPU(renderer, cena, camera);
   quadro();
 
   return { estado, garrafa, lata, tampas, gelos, estouro, redimensionar, escolherMarca, escolha };

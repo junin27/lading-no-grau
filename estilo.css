@@ -192,7 +192,7 @@ body.travado { overflow: hidden; }
 .secao h2 { font-family: var(--fonte-titulo); font-weight: 400; text-transform: uppercase; font-size: clamp(2.4rem, 6.5vw, 5.4rem); line-height: .95; }
 .secao h2 em { font-style: normal; font-family: var(--fonte-script); text-transform: none; color: var(--ambar); display: inline-block; transform: rotate(-3deg); }
 .secao__cabeca p { margin-top: 16px; opacity: .8; font-size: 1.08rem; }
-.cai .letra { display: inline-block; will-change: transform; }
+.cai .letra { display: inline-block; } /* sem will-change: cada letra virava uma camada fixa na placa de vídeo */
 .cai .palavra { display: inline-block; white-space: nowrap; }
 
 /* ---------- motivos: quadro de adesivos ---------- */
@@ -205,7 +205,7 @@ body.travado { overflow: hidden; }
 .quadro { position: relative; max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(14px, 2.5vw, 28px); }
 .adesivo {
   --giro: 0deg; --cor: var(--ambar); --texto: var(--preto);
-  position: relative; touch-action: none; user-select: none; cursor: grab;
+  position: relative; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab;
   width: clamp(150px, 22vw, 230px); padding: 22px 18px 20px; border-radius: 26px;
   background: var(--cor); color: var(--texto);
   rotate: var(--giro);
@@ -665,7 +665,8 @@ html { overflow-x: clip; }
 [hidden] { display: none !important; }
 
 /* canvas único da vitrine 3D: fica por cima e só desenha dentro das "janelas" */
-#vitrine3d { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 6; pointer-events: none; }
+/* cada produto 3D é desenhado num canvas dentro do próprio elemento (rola junto com a página) */
+.tela3d { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; display: block; }
 
 /* ícones pequenos no meio do texto */
 .ic-mini { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; margin-right: .3em; flex: none; }
@@ -936,4 +937,45 @@ html:not(.tem-vitrine3d) .slot3d { height: 0; }
   .zap-flutuante { width: 54px; height: 54px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), opacity .25s; }
   .zap-flutuante svg { width: 27px; height: 27px; }
   .zap-flutuante.recolhido { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+}
+
+/* ---------- v15: topo fixo ganha fundo ao rolar (o conteúdo não aparece mais por baixo dele) ---------- */
+.topo { transition: background-color .3s, box-shadow .3s, padding .3s; }
+.topo.rolou {
+  background-color: rgba(11, 11, 12, .94);
+  box-shadow: 0 1px 0 rgba(245, 164, 23, .18), 0 10px 24px -12px rgba(0, 0, 0, .8);
+  padding-top: 8px; padding-bottom: 8px; pointer-events: auto;
+}
+.topo.rolou .topo__logo svg { width: 46px; height: 46px; }
+/* desfoque atrás do topo só em tela de computador (no celular fraco ele pesa a rolagem) */
+@media (min-width: 761px) and (pointer: fine) { .topo.rolou { background-color: rgba(11, 11, 12, .8); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); } }
+
+/* ---------- v16: desempenho no celular ----------
+   "backdrop-filter" (desfoque do que está atrás) é refeito a cada quadro quando há rolagem ou 3D por trás:
+   no celular ele vira fundo escuro sólido, que parece igual e custa quase nada. */
+@media (max-width: 760px), (pointer: coarse) {
+  .topo__status, .marcas, .passo, .avaliacao, .porta {
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  }
+  .topo__status { background: rgba(11, 11, 12, .88); }
+  .marcas, .passo { background: rgba(23, 20, 15, .92); }
+  .avaliacao { background: rgba(14, 13, 12, .92); }
+  /* névoa e rajada da geladeira: o blur de filtro é caro, e o degradê já é suave sozinho */
+  .geladeira__nevoa i, .geladeira__rajada i { filter: none; }
+}
+
+/* ---------- v17: animações em loop que custam pouco ----------
+   1) Tudo que está fora da tela fica pausado (o JS marca a seção com .fora) */
+.fora, .fora *, .fora *::before, .fora *::after { animation-play-state: paused !important; }
+/* 2) O pontinho "aberto" do topo pulsava com box-shadow (repintava o topo a cada quadro, a página inteira):
+      agora é um anel que cresce com transform, que a placa de vídeo faz sozinha */
+.ponto { position: relative; box-shadow: none; animation: none; }
+.ponto::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(43, 212, 106, .7); animation: pulsarAnel 1.6s ease-out infinite; }
+.ponto--fechado::after { display: none; }
+@keyframes pulsarAnel { 0% { transform: scale(1); opacity: .8; } 70%, 100% { transform: scale(2.4); opacity: 0; } }
+/* 3) No celular, os brilhos que repintam texto e sombra ficam parados (o brilho continua, só não pisca) */
+@media (max-width: 760px), (pointer: coarse) {
+  .secao h2 em { animation: none; text-shadow: 0 0 14px rgba(245, 164, 23, .45); }
+  .destaque__foto { animation: none; }
+  .geladeira__letreiro span { animation: none; }
 }

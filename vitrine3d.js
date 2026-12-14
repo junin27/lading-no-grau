@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { carregarPecas, estudioDeFoto, materialLiquido, vidroGarrafa, copaoPronto } from './copao3d.js?v=17';
+import { carregarPecas, estudioDeFoto, materialLiquido, vidroGarrafa, copaoPronto, prepararGPU } from './copao3d.js?v=20';
 
 const vidroPET = () => vidroGarrafa('#f4fbff');
 // materiais da vitrine.glb trocados pelos do site (vidro com Fresnel, líquido com transmissão)
@@ -65,18 +65,45 @@ function lado(...objs) { // põe os objetos lado a lado, apoiados no chão
   return g;
 }
 
+// no celular: vidro e líquido sem "transmissão" (o efeito de refração custa uma passada extra
+// de desenho por produto). Vira transparente simples, quase igual nesse tamanho, e bem mais leve.
+// Muda o material no lugar (o copão continua mudando a cor dele) e guarda os líquidos para recolorir.
+const liquidosLeves = [];
+function materialLeve(m) {
+  if (!m.transmission || m.userData.leve) return;
+  m.userData.leve = true;
+  const tingido = m.attenuationColor && Number.isFinite(m.attenuationDistance);
+  const dist = m.attenuationDistance, t0 = m.transmission;
+  m.transmission = 0; m.transparent = true; m.depthWrite = false;
+  if (tingido) {
+    // líquido: a cor vinha da "atenuação" (luz atravessando); agora vem direto da cor do material
+    const c = m.attenuationColor, claro = c.r * .3 + c.g * .59 + c.b * .11 > .7; // água e vodka: cor quase branca
+    m.userData.tinta = claro ? .35 : 1;
+    m.opacity = claro ? .5 : dist > 1 ? .72 : .88;
+    // água e vodka: um brilho azul-gelo próprio, senão no fundo escuro da geladeira viram cinza
+    if (claro) { m.emissive.set('#3d6f99'); m.emissiveIntensity = .55; }
+    liquidosLeves.push(m);
+  } else m.opacity = Math.min(m.opacity ?? 1, .3 + (1 - t0) * .7); // vidro colorido (âmbar, verde)
+  m.needsUpdate = true;
+}
+const branco = new THREE.Color('#ffffff');
+function recolorirLiquidos() {
+  for (const m of liquidosLeves) m.color.copy(branco).lerp(m.attenuationColor, m.userData.tinta);
+}
+
 export async function criarVitrine({ reduzido = false, mobile = false } = {}) {
-  const canvas = document.createElement('canvas');
-  canvas.id = 'vitrine3d'; canvas.setAttribute('aria-hidden', 'true');
-  document.body.append(canvas);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 1.8));
+  // O WebGL desenha num canvas fora da página; cada produto é copiado para um canvas
+  // DENTRO do próprio elemento. Assim o 3D rola junto com a página (no celular a rolagem
+  // do dedo é feita fora do JavaScript, e um canvas fixo ficava "atrasado" e pulava).
+  const renderer = new THREE.WebGLRenderer({ antialias: !mobile, alpha: true, powerPreference: 'high-performance' });
+  const pr = Math.min(devicePixelRatio, mobile ? 2 : 1.8); // janelas pequenas: dá para ter nitidez boa no celular
+  renderer.setPixelRatio(pr);
+  renderer.debug.checkShaderErrors = false; // não para a página esperando o shader compilar para conferir erro
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.1;
   renderer.setScissorTest(true);
   renderer.setClearColor(0x000000, 0);
-  const ajustar = () => renderer.setSize(innerWidth, innerHeight, false);
-  ajustar(); addEventListener('resize', ajustar);
+  let bufL = 0, bufA = 0; // tamanho do canvas de desenho (cresce até caber a maior janela)
   const ambiente = new THREE.PMREMGenerator(renderer).fromScene(estudioDeFoto(), .01).texture;
 
   const draco = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
@@ -97,7 +124,12 @@ export async function criarVitrine({ reduzido = false, mobile = false } = {}) {
     cena.add(luz, contra, new THREE.HemisphereLight('#ffffff', '#000000', .35));
     const pivo = new THREE.Group(); pivo.add(conteudo); cena.add(pivo);
     const camera = new THREE.PerspectiveCamera(fov, 1, .01, 10);
-    const j = { el, cena, camera, pivo, conteudo, giro, folga, mostra: 0, alvo: 1, extra: null };
+    const tela = document.createElement('canvas');
+    tela.className = 'tela3d'; tela.setAttribute('aria-hidden', 'true');
+    el.prepend(tela);
+    const j = { el, cena, camera, pivo, conteudo, giro, folga, mostra: 0, alvo: 1, extra: null, tela, ctx: tela.getContext('2d'), naTela: false, limpa: true };
+    // só trabalha quando o elemento está perto da tela (sem medir a página a cada quadro)
+    new IntersectionObserver(([e]) => { j.naTela = e.isIntersecting; }, { rootMargin: '120px 0px' }).observe(el);
     janelas.push(j);
     return j;
   }
@@ -181,18 +213,41 @@ export async function criarVitrine({ reduzido = false, mobile = false } = {}) {
     };
   }
 
+  if (mobile) janelas.forEach(j => j.cena.traverse(o => {
+    if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(materialLeve);
+  }));
+
+  /* ---- prepara os shaders antes de a pessoa chegar na geladeira ----
+     (sem isso, a primeira vez que cada produto aparecia a tela congelava ~1 s no celular) */
+  renderer.setSize(64, 64, false);
+  for (const j of janelas) {
+    await prepararGPU(renderer, j.cena, j.camera); // shaders e texturas, até do que está escondido (combo, outras garrafas)
+    await new Promise(r => setTimeout(r, 0)); // devolve a vez para a página entre uma cena e outra
+  }
+
   /* ---- laço de desenho ---- */
-  let antes = performance.now(), t = 0;
-  function desenhar() {
+  let antes = performance.now(), t = 0, ultimoDesenho = 0;
+  function desenhar(agoraRaf) {
+    requestAnimationFrame(desenhar);
+    // no celular os produtos giram a 30 quadros/s: metade do trabalho, e o giro lento continua liso
+    if (mobile && agoraRaf - ultimoDesenho < 30) return;
+    ultimoDesenho = agoraRaf;
     const agora = performance.now(), dt = Math.min((agora - antes) / 1000, .05); antes = agora; t += dt;
-    renderer.setScissor(0, 0, innerWidth, innerHeight);
-    renderer.clear();
     for (const j of janelas) {
-      const r = j.el.getBoundingClientRect();
-      const naTela = r.bottom > 0 && r.top < innerHeight && r.width > 0 && r.height > 0;
-      const pode = naTela && (!j.visivel || j.visivel());
+      if (!j.naTela) continue;
+      const w = j.el.clientWidth, h = j.el.clientHeight;
+      if (!w || !h) continue;
+      const pode = !j.visivel || j.visivel();
       j.mostra += ((pode ? 1 : 0) - j.mostra) * (1 - Math.exp(-dt * (pode ? 3.5 : 12)));
-      if (!naTela || j.mostra < .01) continue;
+      if (j.mostra < .01) {
+        if (!j.limpa) { j.ctx.clearRect(0, 0, j.tela.width, j.tela.height); j.limpa = true; }
+        continue;
+      }
+      // o canvas do produto acompanha o tamanho do elemento
+      const tw = Math.round(w * pr), th = Math.round(h * pr);
+      if (j.tela.width !== tw || j.tela.height !== th) { j.tela.width = tw; j.tela.height = th; }
+      if (w > bufL || h > bufA) { bufL = Math.max(bufL, w); bufA = Math.max(bufA, h); renderer.setSize(bufL, bufA, false); }
+      const r = { width: w, height: h };
       // entra "caindo" com um quique, gira devagar e balança como se estivesse na prateleira
       const pop = reduzido ? 1 : Math.min(1, j.mostra * 1.05);
       const back = 1 + 2.2 * Math.pow(pop - 1, 3) + 1.2 * Math.pow(pop - 1, 2);
@@ -207,6 +262,7 @@ export async function criarVitrine({ reduzido = false, mobile = false } = {}) {
         j.conteudo.position.y = Math.sin(t * 1.6 + (j.fase || 0)) * .004;
       }
       j.extra?.animar(dt);
+      if (mobile) recolorirLiquidos();
       j.camera.aspect = r.width / r.height;
       j.camera.updateProjectionMatrix();
       if (!j.enquadrado || j.enquadrado !== (j.enquadra || j.conteudo) || j.aspecto !== j.camera.aspect) {
@@ -219,14 +275,18 @@ export async function criarVitrine({ reduzido = false, mobile = false } = {}) {
         if (j.conteudo.userData.cadaUm) j.conteudo.children.forEach((o, k) => { o.rotation.y = giros[k]; });
         j.enquadrado = alvo; j.aspecto = j.camera.aspect;
       }
-      const y = innerHeight - r.bottom;
-      renderer.setViewport(r.left, y, r.width, r.height);
-      renderer.setScissor(r.left, y, r.width, r.height);
+      // desenha no canto de baixo do canvas de trabalho e copia para o canvas do elemento
+      renderer.setViewport(0, 0, w, h);
+      renderer.setScissor(0, 0, w, h);
+      renderer.clear();
       renderer.render(j.cena, j.camera);
+      const fonte = renderer.domElement;
+      j.ctx.clearRect(0, 0, tw, th);
+      j.ctx.drawImage(fonte, 0, fonte.height - th, tw, th, 0, 0, tw, th);
+      j.limpa = false;
     }
-    requestAnimationFrame(desenhar);
   }
-  desenhar();
+  requestAnimationFrame(desenhar);
   document.documentElement.classList.add('tem-vitrine3d');
   return { monte };
 }
